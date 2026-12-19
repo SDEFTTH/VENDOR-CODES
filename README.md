@@ -1,18 +1,17 @@
-# Excel Same-Sheet Consolidator
+# Excel Template Sheet Consolidator
 
-A Streamlit application that lets an end user upload multiple Excel workbooks and consolidate data from a worksheet with the same name.
+A Streamlit app for consolidating the `Template` worksheet from multiple Excel workbooks.
 
-## Features
+## Requested consolidation rules
 
-- Upload multiple `.xlsx`, `.xlsm`, or `.xls` workbooks.
-- Enter the worksheet name to consolidate.
-- Matches worksheet names exactly first, then case-insensitively.
-- Combines rows from all matching worksheets into a **Raw Data** sheet.
-- Keeps the union of columns if workbooks have slightly different layouts.
-- Optionally adds source workbook and source Excel row columns.
-- Creates a **Totals** sheet containing sums for numeric columns (or selected numeric columns).
-- Creates a **Processing Log** sheet for included and skipped workbooks.
-- Preview data before downloading the consolidated Excel file.
+1. Every workbook should contain a worksheet named `Template` (case-insensitive matching is supported).
+2. The first six rows are common headers and are copied only once from the first matching workbook.
+3. Data begins from row 7.
+4. A data row is included only when column E is not blank.
+5. Rows with an empty or whitespace-only column E are excluded.
+6. The output is an Excel workbook named `Consolidated_Template_Data.xlsx`.
+
+The app preserves cell values, formulas, basic cell formatting, row heights, and header merged cells when copying.
 
 ## Run locally
 
@@ -20,49 +19,24 @@ A Streamlit application that lets an end user upload multiple Excel workbooks an
 python -m venv .venv
 ```
 
-Activate the environment:
-
-**Windows**
+Windows:
 ```powershell
 .venv\Scripts\activate
 ```
 
-**macOS / Linux**
-```bash
-source .venv/bin/activate
-```
-
-Install dependencies and run:
-
+Install and run:
 ```bash
 pip install -r requirements.txt
 streamlit run app.py
 ```
 
-The application opens in your browser, usually at `http://localhost:8501`.
+## Deploy to Streamlit Community Cloud
 
-## Deploy on Streamlit Community Cloud
+1. Upload `app.py`, `requirements.txt`, `README.md`, `.gitignore`, and `LICENSE` to a GitHub repository.
+2. Go to https://share.streamlit.io/ and connect GitHub.
+3. Select the repository and set `app.py` as the main file.
+4. Deploy and share the generated app URL with end users.
 
-1. Create a new GitHub repository.
-2. Upload `app.py`, `requirements.txt`, and `README.md`.
-3. Open [Streamlit Community Cloud](https://share.streamlit.io/).
-4. Select **Create app**, connect your GitHub account and repository.
-5. Choose `app.py` as the main file and deploy.
+## Supported files
 
-## How to use
-
-1. Upload the Excel workbooks.
-2. In the sidebar, enter the common worksheet name exactly as it appears in the workbooks.
-3. Confirm the header row number (default is row 1).
-4. Choose whether to total all numeric columns or selected numeric columns.
-5. Review the Raw Data preview and totals.
-6. Download `Consolidated_Raw_Data_and_Totals.xlsx`.
-
-## Notes and assumptions
-
-- The first row of the selected worksheet is assumed to contain column headers by default. Change **Header row** if needed.
-- Rows that are completely blank and columns that are completely blank are removed.
-- The totals sheet sums numeric fields; it does not create business-specific subtotals or grouping.
-- If the same column has different names in different workbooks, those columns remain separate. Standardize column headings before upload if they represent the same field.
-- For legacy `.xls` files, `xlrd` is used. Password-protected workbooks are not supported.
-- Uploaded workbook data is processed in the running app session and is not intentionally saved to a database.
+`.xlsx` and `.xlsm`. Legacy `.xls` files are not supported by this version because the app preserves Excel formatting using openpyxl.
