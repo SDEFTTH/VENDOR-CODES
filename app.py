@@ -29,11 +29,19 @@ uploads = st.file_uploader(
 )
 
 def copy_cell(source, target):
+    """Copy cell content and formatting safely between different workbooks."""
     target.value = source.value
+
+    # Do NOT assign target._style directly: style IDs belong to the
+    # source workbook and can cause IndexError when the output is saved.
     if source.has_style:
-        target._style = copy(source._style)
-    if source.number_format:
+        target.font = copy(source.font)
+        target.fill = copy(source.fill)
+        target.border = copy(source.border)
+        target.alignment = copy(source.alignment)
+        target.protection = copy(source.protection)
         target.number_format = source.number_format
+
     if source.hyperlink:
         target._hyperlink = copy(source.hyperlink)
     if source.comment:
